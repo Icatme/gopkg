@@ -1,0 +1,36 @@
+name: Build Templ v0.3.857
+
+on:
+  push:
+    branches:
+      - tooling/build-templ-v0.3.857
+  pull_request:
+    branches:
+      - main
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/setup-go@v5
+        with:
+          go-version: '1.23.x'
+      - name: Build exact Templ release
+        run: |
+          go install github.com/a-h/templ/cmd/templ@v0.3.857
+          "$(go env GOPATH)/bin/templ" version
+      - name: Package binary
+        run: |
+          mkdir -p dist
+          cp "$(go env GOPATH)/bin/templ" dist/templ
+          chmod +x dist/templ
+          sha256sum dist/templ > dist/templ.sha256
+      - uses: actions/upload-artifact@v4
+        with:
+          name: templ-v0.3.857-linux-amd64
+          path: dist/
+          if-no-files-found: error
+          retention-days: 1
