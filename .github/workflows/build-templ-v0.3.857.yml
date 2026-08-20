@@ -4,6 +4,9 @@ on:
   push:
     branches:
       - tooling/build-templ-v0.3.857
+  pull_request:
+    branches:
+      - main
 
 permissions:
   contents: read
